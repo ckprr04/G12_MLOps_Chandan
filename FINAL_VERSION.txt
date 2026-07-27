@@ -1,0 +1,17 @@
+Industrial MLOps Control Plane — Final Corrected Package
+Version: 3.0-final
+Date: 2026-07-26
+
+Verified:
+- 12 backend tests passed
+- 83.37% backend line coverage
+- Fresh migration and idempotent seed import passed
+- Python wheel/package discovery passed
+- Seeded API smoke tests passed
+- Future telemetry filtering passed
+- Retry and active-deployment rollback policy checks passed
+- Changed frontend TypeScript files passed syntax diagnostics
+
+First run after replacing an earlier package:
+  docker compose down -v --remove-orphans
+  docker compose up --build

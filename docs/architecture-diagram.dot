@@ -1,0 +1,49 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.35, nodesep=0.55, ranksep=0.65, fontname="Arial", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, color="#2F4858", fillcolor="#F8FBFF", margin="0.2,0.14"];
+  edge [fontname="Arial", fontsize=10, color="#526779", arrowsize=0.8];
+
+  subgraph cluster_user {
+    label="User and Identity Boundary"; color="#B8C7D9"; style="rounded";
+    {rank=same; operator; idp;}
+    operator [label="Model / Production Operator", fillcolor="#EAF2FF"];
+    idp [label="Enterprise OIDC\n(Production)", fillcolor="#F0F4F8"];
+  }
+
+  subgraph cluster_ui {
+    label="Presentation"; color="#B8C7D9"; style="rounded";
+    angular [label="Angular SPA\nInventory · Governance · Deployments · Monitoring", fillcolor="#E8F6F3"];
+  }
+
+  subgraph cluster_control {
+    label="MLOps Control Plane"; color="#7AA7C7"; style="rounded";
+    {rank=same; api; domain;}
+    {rank=same; worker; db; reconciler;}
+    api [label="FastAPI API\nValidation · RBAC · DTOs\nIdempotent Commands", fillcolor="#EAF4FF"];
+    domain [label="Application + Domain Policies\nLifecycle · Approval · Retry · Rollback", fillcolor="#FFF6DE"];
+    db [label="PostgreSQL\nRegistry · Approvals · Environment Slots\nDeployments · Events · Durable Jobs", shape=cylinder, fillcolor="#F6EEFF"];
+    worker [label="Deployment Worker\nSKIP LOCKED · Attempts\nFailure Classification", fillcolor="#EAF4FF"];
+    reconciler [label="Reconciler\nDesired vs Observed State", fillcolor="#FFF0F0"];
+  }
+
+  subgraph cluster_runtime {
+    label="Model Runtime / Data Plane"; color="#B8C7D9"; style="rounded";
+    {rank=same; adapter; runtime; telemetry;}
+    adapter [label="Runtime Adapter Contract\nFake · KServe · SageMaker · Triton · Azure ML", fillcolor="#F3F8EC"];
+    runtime [label="Model Serving Runtime", fillcolor="#ECF8EF"];
+    telemetry [label="Telemetry Platform\nPrometheus / ClickHouse / Object Storage", fillcolor="#F0F4F8"];
+  }
+
+  operator -> angular [label="Operate"];
+  idp -> api [label="JWT claims"];
+  angular -> api [label="REST / JSON + correlation ID"];
+  api -> domain [label="Commands / queries"];
+  domain -> db [label="Atomic transaction"];
+  db -> worker [label="Durable jobs", dir=both];
+  worker -> adapter [label="Stable operation ID"];
+  adapter -> runtime [label="Deploy / status"];
+  reconciler -> adapter [label="Reconcile"];
+  reconciler -> db [label="Repair state"];
+  runtime -> telemetry [label="Metrics / traces"];
+  telemetry -> api [label="Aggregates", constraint=false];
+}
